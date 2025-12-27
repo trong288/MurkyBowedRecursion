@@ -30,16 +30,13 @@ class OTPSpamTool:
         ]
 
         self.proxies = []
-        self.use_proxy = False
+        self.use_proxy = True
         self.current_proxy_idx = 0
         self.results = {"success": 0, "failed": 0, "by_api": {}}
         self.lock = threading.Lock()
-
-    def validate_phone(self, msisdn: str) -> bool:
-        return msisdn.startswith("0") and len(msisdn) == 10 and msisdn.isdigit()
-
-    def get_random_ua(self) -> str:
-        return random.choice(self.user_agents)
+        
+        # Load proxies by default
+        self.load_proxies("proxy.txt")
 
     def get_proxy(self) -> Dict:
         if not self.use_proxy or not self.proxies:
@@ -49,6 +46,13 @@ class OTPSpamTool:
             proxy = self.proxies[self.current_proxy_idx % len(self.proxies)]
             self.current_proxy_idx += 1
 
+        # Check if protocol is already included
+        if "://" in proxy:
+            return {
+                "http": proxy,
+                "https": proxy
+            }
+            
         return {
             "http": f"http://{proxy}",
             "https": f"http://{proxy}"
@@ -1100,10 +1104,10 @@ class OTPSpamTool:
                   'Accept-Language': 'vi-VN,vi;q=0.9'
                 },
             json={
-                  "phone": sdt,	
+                  "phone": sdt, 
                 },
             data={
-                  "phone": sdt,	
+                  "phone": sdt, 
                 },
             api_name="PHUHA"
         )
@@ -3921,18 +3925,11 @@ class OTPSpamTool:
         print("🔥 tool spam sms ba s1tg by cypher")
         print("=" * 70)
 
-        print("\n🌍 setup")
-        print("1. ko dung proxy")
-        print("2. dung prx")
-        choice = input("\nChọn (1-2): ").strip()
-
-        if choice == "2":
-            proxy_file = input("Nhập đường dẫn file proxy (VD: proxies.txt): ").strip()
-            if self.load_proxies(proxy_file):
-                self.use_proxy = True
-            else:
-                print("⚠️  Tiếp tục không dùng proxy...")
-                self.use_proxy = False
+        if self.use_proxy and self.proxies:
+            print(f"✅ Đã tự động load {len(self.proxies)} proxy từ proxy.txt")
+        else:
+            print("⚠️  Không tìm thấy proxy.txt hoặc file trống. Tiếp tục không dùng proxy...")
+            self.use_proxy = False
 
         while True:
             sdt = input("\n📱 Nhập số điện thoại (vd: 0918103224): ").strip()
