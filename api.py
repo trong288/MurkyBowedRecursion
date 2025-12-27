@@ -34,7 +34,6 @@ class OTPSpamTool:
         try:
             with open(file_path, "r") as f:
                 self.proxies = [line.strip() for line in f if line.strip()]
-            print(f"Loaded {len(self.proxies)} proxies")
         except: pass
 
     def get_proxy(self):
