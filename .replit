@@ -27,15 +27,15 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Run Main App"
+args = "Run OTP Spam Tool"
 
 [[workflows.workflow]]
-name = "Run Main App"
+name = "Run OTP Spam Tool"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "python main.py"
+args = "python api.py"
 
 [workflows.workflow.metadata]
 outputType = "console"
